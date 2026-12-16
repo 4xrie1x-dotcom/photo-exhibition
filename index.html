@@ -267,7 +267,8 @@ const CONFIG = {
 
   zoomDuration: 1100,       // 확대/축소 전환 시간(ms) — 클수록 차분
   zoomEase: "cubic-bezier(.76, 0, .24, 1)",
-  likeCooldownSeconds: 15,  // 좋아요를 한 번 누르면 이 시간(초) 동안은 다른 사진에도 못 누름 (모니터가 하나라서)
+  likeCooldownSeconds: 15,  
+  likesUrl: "https://script.google.com/macros/s/AKfycbzHOvyiCUZPUb4M8YJ2xTR1k4dMp3Ckm_6nn2GGBltbj2kVl-mNNoFgRXSQFXmQFf--2g/exec",             // 구글 시트(Apps Script) 웹 앱 주소. 비워 두면 이 컴퓨터에만 저장  // 좋아요를 한 번 누르면 이 시간(초) 동안은 다른 사진에도 못 누름 (모니터가 하나라서)
   autoCloseSeconds: 60,     // 확대 상태에서 이 시간 동안 조작 없으면 자동 복귀 (0 = 끔)
   hideCursorSeconds: 3,     // 마우스가 멈추면 커서 숨김 (0 = 끔)
 };
@@ -855,15 +856,49 @@ function armAutoClose() {
 }
 
 /* ---------- 좋아요 ----------
-   이 컴퓨터(브라우저)에 저장됨 (localStorage). 전시용 노트북에서 누른 수가 계속 쌓임.
+   CONFIG.likesUrl 이 있으면 구글 시트에 모아서 저장 (어느 기기에서 누르든 합쳐짐).
+   인터넷이 끊겼을 때 누른 것은 이 컴퓨터에 모아 뒀다가 연결되면 보냄.
+   likesUrl 이 비어 있으면 이 컴퓨터(브라우저)에만 저장.
    한 번 누르면 likeCooldownSeconds 동안은 어떤 사진에도 못 누름. */
 const likeBtn = document.getElementById("likeBtn");
 const likeLbl = likeBtn.querySelector(".lbl");
-const LIKE_KEY = "photoExhibitionLikes";
-let likes = {};
-try { likes = JSON.parse(localStorage.getItem(LIKE_KEY)) || {}; } catch (e) {}
+const LIKE_KEY = CONFIG.likesUrl ? "photoExhibitionLikesCache" : "photoExhibitionLikes";  // 시트 수 (또는 로컬 수)
+const PENDING_KEY = "photoExhibitionLikesPending";                                       // 아직 못 보낸 좋아요
+const loadJSON = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let likes = loadJSON(LIKE_KEY);
+let pending = CONFIG.likesUrl ? loadJSON(PENDING_KEY) : {};
 let likeReadyAt = 0, likeTimer = null, likeIdx = -1;
-const likeCount = idx => likes[PHOTOS[idx].file] || 0;
+const likeCount = idx => (likes[PHOTOS[idx].file] || 0) + (pending[PHOTOS[idx].file] || 0);
+
+function applyServerCounts(counts) {
+  if (!counts) return;
+  likes = counts; saveJSON(LIKE_KEY, likes);
+  PHOTOS.forEach((_, i) => refresh(i));
+  if (state === "open" && likeIdx >= 0) updateLikeBtn();
+}
+let syncing = false;
+async function syncLikes() {   // 못 보낸 좋아요를 보내고, 최신 수를 받아 옴
+  if (!CONFIG.likesUrl || syncing) return;
+  syncing = true;
+  try {
+    for (const file of Object.keys(pending)) {
+      const n = pending[file];
+      const p = PHOTOS.find(x => x.file === file);
+      const q = new URLSearchParams({ action: "like", file, n, title: p ? (p.title || "") : "" });
+      const r = await fetch(CONFIG.likesUrl + "?" + q).then(r => r.json());
+      pending[file] -= n; if (pending[file] <= 0) delete pending[file];
+      saveJSON(PENDING_KEY, pending);
+      applyServerCounts(r.counts);
+    }
+    if (!Object.keys(pending).length) {
+      const r = await fetch(CONFIG.likesUrl + "?action=get").then(r => r.json());
+      applyServerCounts(r.counts);
+    }
+  } catch (e) { /* 인터넷이 끊김 → 다음에 다시 */ }
+  syncing = false;
+}
+if (CONFIG.likesUrl) { setTimeout(syncLikes, 1500); setInterval(syncLikes, 30000); }
 function showLike(idx) {
   likeIdx = idx;
   likeBtn.classList.toggle("liked", likeCount(idx) > 0);
@@ -886,8 +921,8 @@ likeBtn.addEventListener("click", e => {
   wake();
   if (state !== "open" || likeIdx < 0 || Date.now() < likeReadyAt) return;
   const file = PHOTOS[likeIdx].file;
-  likes[file] = (likes[file] || 0) + 1;
-  try { localStorage.setItem(LIKE_KEY, JSON.stringify(likes)); } catch (e) {}
+  if (CONFIG.likesUrl) { pending[file] = (pending[file] || 0) + 1; saveJSON(PENDING_KEY, pending); syncLikes(); }
+  else { likes[file] = (likes[file] || 0) + 1; saveJSON(LIKE_KEY, likes); }
   likeReadyAt = Date.now() + CONFIG.likeCooldownSeconds * 1000;
   likeBtn.classList.add("liked");
   likeBtn.classList.remove("pop"); void likeBtn.offsetWidth; likeBtn.classList.add("pop");
