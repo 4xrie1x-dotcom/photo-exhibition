@@ -80,7 +80,7 @@
   }
   #masthead.empty { display: none; }
   body.zoomed #masthead { opacity: 0; }
-  #masthead .mh-title { font-size: calc(30px * var(--s)); font-weight: 700; letter-spacing: -.01em; line-height: 1.25; }
+  #masthead .mh-title { font-family: "SeoulHangang", "BookkGothic", "Malgun Gothic", serif; font-size: calc(46px * var(--s)); font-weight: 800; letter-spacing: .04em; line-height: 1.1; }  /* 서울한강체 */
   #masthead .mh-sub { font-size: calc(13px * var(--s)); font-weight: 300; opacity: .65; margin-top: .55em; letter-spacing: .04em; line-height: 1.5; }
 
   /* ---------- 전체 화면 버튼 (마우스를 움직이면 나타남) ---------- */
@@ -206,8 +206,8 @@ for (let i = PHOTOS.length - 1; i > 0; i--) {
    ===================================================================== */
 const CONFIG = {
   exhibitionTitle: "",      // 좌하단 작은 전시 제목 (빈 문자열이면 숨김)
-  headerTitle: "",          // 맨 위 큰 문구 (빈 문자열이면 맨 위 문구 전체를 숨김)
-  headerSub: "",            // 맨 위 작은 문구 (그 아래 줄)
+  headerTitle: "視線",          // 맨 위 큰 문구 (빈 문자열이면 맨 위 문구 전체를 숨김)
+  headerSub: "서한결 독립 사진전",            // 맨 위 작은 문구 (그 아래 줄)
   visibleColumns: 2.05,      // 화면 가로에 들어가는 열 수 (작을수록 사진이 크고, 클수록 한 화면에 많이 보임)
   gapRatio: 0.075,          // 사진 사이 간격 (화면 너비 대비 비율, 0.075 = 7.5%)
   radiusRatio: 0.13,        // 모서리 둥글기 (칸 너비 대비 비율, 0.13 = 13%)
