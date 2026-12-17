@@ -558,7 +558,8 @@ function build() {
   const W2 = cw * 2 + gap;
   // 사진이 적으면 한 띠에 전체 사진을 순서만 바꿔 여러 벌 넣음 → 같은 순서가 금방 돌아오지 않음
   const copies = Math.max(1, Math.ceil(CONFIG.minPerBand / N));
-  const newOrder = () => { let o = []; for (let k = 0; k < copies; k++) o = o.concat(shuffle(PHOTOS.map((_, i) => i))); return o; };
+  // 큰 사진(size "big")·가로 사진은 자리를 2~3배 차지해서, 띠마다 한 번만 넣음 (여러 번 넣으면 화면에 너무 자주 보임)
+  const newOrder = () => { let o = []; for (let k = 0; k < copies; k++) o = o.concat(shuffle(PHOTOS.map((_, i) => i).filter(i => k === 0 || !spans(i)))); return o; };
   // 띠를 여러 개(bandCount) 따로 만들어 옆으로 이어 붙임 → 옆으로 가도 같은 배치가 반복되지 않음.
   // 1) 후보 띠를 많이 만들고, 띠 안에서 빈칸·같은 사진 붙음이 없는 것만 모음
   const cands = [];
@@ -570,7 +571,23 @@ function build() {
     if (s < firstScore) { first = c; firstScore = s; }
     if (s === 0) cands.push(c);
   }
-  if (cands.length) first = cands[Math.floor(Math.random() * cands.length)];
+  // 한 화면에 같이 보일 수 있는 범위: 세로로 화면 높이쯤, 가로로 화면 폭에 들어가는 띠 개수만큼
+  //   이 안에서는 같은 사진이 다시 나오지 않도록 크게 감점 (가로로 넓은 화면에서도)
+  const K = Math.max(2, CONFIG.bandCount || 4);
+  const nearV = Math.max(innerHeight, baseW() * 1920 / 1080) * 0.9;
+  const R = Math.min(Math.floor(K / 2), Math.ceil(innerWidth / (W2 + gap)) + 1);
+  const centersOf = band => band.rects.map(r => [r.idx, mod(band.shift + r.y + r.h / 2, band.P)]);
+  const cdist = (a, b, P) => { const d = Math.abs(a - b); return Math.min(d, P - d); };
+  const selfNear = band => {   // 한 띠 안에서 같은 사진 두 장이 한 화면 높이 안에 있는 수
+    const cs = centersOf(band); let n = 0;
+    for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++)
+      if (cs[i][0] === cs[j][0] && cdist(cs[i][1], cs[j][1], band.P) < nearV) n++;
+    return n;
+  };
+  if (cands.length) {   // 첫 띠: 띠 안에서 같은 사진끼리 가장 멀리 떨어진 것 중 하나
+    shuffle(cands);
+    first = cands.slice(0, 80).reduce((a, c) => selfNear(c) < selfNear(a) ? c : a);
+  }
   // 2) 나머지 띠는 반복 길이가 첫 띠와 거의 같은 것(±3%)을 골라 길이를 정확히 맞춤
   //    (반복 길이가 같아야 띠 경계에서 같은 사진이 붙는지 정확히 검사할 수 있음)
   const fitTo = c => {
@@ -578,19 +595,18 @@ function build() {
     return { rects: c.rects.map(r => ({ ...r, y: r.y * f, h: r.h * f, h0: r.h0 * f })), P: first.P, shift: 0 };
   };
   const fit = shuffle(cands.filter(c => c !== first && Math.abs(c.P / first.P - 1) < 0.03));
-  const K = Math.max(2, CONFIG.bandCount || 4);
   const out = [{ ...first, x: 0 }];
-  // 같은 높이 줄(화면 높이쯤)에 이미 놓인 띠들과 같은 사진이 몇 번 겹치는지
-  //   → 적을수록 옆으로 한 바퀴 돌 때 여러 사진이 골고루 나옴
-  const viewH = baseW() * 1920 / 1080, win = viewH * 0.75;
-  const centers = PHOTOS.map(() => []);
-  const addCenters = band => band.rects.forEach(r => centers[r.idx].push(mod(band.shift + r.y + r.h / 2, band.P)));
-  addCenters(out[0]);
-  const slice = band => {
-    let s = 0;
-    for (const r of band.rects) {
-      const c = mod(band.shift + r.y + r.h / 2, band.P);
-      for (const c2 of centers[r.idx]) { const d = Math.abs(c - c2); if (Math.min(d, band.P - d) < win) s++; }
+  const placed = [centersOf(out[0])];
+  const winRow = nearV * 0.8;
+  const score = (cand, b, cutoff) => {
+    const cs = centersOf(cand);
+    let s = selfNear(cand) * 50;
+    if (s >= cutoff) return s;
+    for (let j = 0; j < placed.length; j++) {
+      const bd = Math.min(Math.abs(b - j), K - Math.abs(b - j));   // 띠 사이 거리 (한 바퀴 돌아 이어지는 것까지)
+      const w = bd <= R ? 50 : 1;   // 한 화면 안: 크게 감점 / 그 밖: 같은 높이 줄에 겹치는 정도만 살짝
+      for (const [i, c] of cs) for (const [i2, c2] of placed[j]) if (i === i2 && cdist(c, c2, cand.P) < (bd <= R ? nearV : winRow)) s += w;
+      if (s >= cutoff) return s;
     }
     return s;
   };
@@ -602,7 +618,7 @@ function build() {
     for (const c of tries) {
       for (let k = 0; k < 24; k++) {
         const cand = { ...c, shift: Math.random() * c.P };
-        let s = slice(cand);
+        let s = score(cand, b, pickScore);
         if (s >= pickScore) continue;
         s += touching(prev, 0, cand, W2 + gap, false) * 100;   // 옆에 같은/비슷한 사진이 붙는 건 훨씬 크게 감점
         if (b === K - 1) s += touching(cand, 0, out[0], W2 + gap, false) * 100;   // 마지막 띠 ↔ 다시 첫 띠
@@ -611,7 +627,7 @@ function build() {
     }
     if (pickBand.src) fit.splice(fit.indexOf(pickBand.src), 1);   // 쓴 띠는 후보에서 뺌
     out.push({ ...pickBand, x: b * (W2 + gap) });
-    addCenters(pickBand);
+    placed.push(centersOf(pickBand));
   }
   bands = out;
   TW = K * (W2 + gap);  layout(true);
