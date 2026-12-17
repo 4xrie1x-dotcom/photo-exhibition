@@ -3,7 +3,8 @@
 // "size" 는 그리드에서의 크기입니다:  "big" = 크게(강조)   "" = 보통   "small" = 작게(덜 눈에 띄게)
 // "music" 은 확대했을 때 나올 노래입니다:  music 폴더에 노래 파일을 넣고 "music/파일이름.mp3" 처럼 적으세요.
 //   중간부터 틀려면 뒤에 #t=초 를 붙이세요 (예: "music/stay.mp3#t=45" → 45초부터). 비워 두면 조용합니다.
-//   애플 미리듣기 주소(https://audio-ssl.itunes.apple.com/...)도 됩니다 (30초).  "song" 은 확대 화면에 작게 보이는 곡 이름입니다.
+//   애플 미리듣기 주소(https://audio-ssl.itunes.apple.com/...)도 됩니다 (30초).
+//   "music/파일.mp3 | https://미리듣기주소" 처럼 | 로 이으면 파일이 있으면 파일을, 없으면(웹사이트) 미리듣기를 틉니다.  "song" 은 확대 화면에 작게 보이는 곡 이름입니다.
 // "file" 은 사진넣기 폴더의 파일 이름이라 어떤 사진인지 알아보는 용도입니다. 나머지는 건드리지 마세요.
 // 다시 실행해도 적어 둔 글과 크기는 그대로 유지됩니다.
 window.PHOTOS_DATA = [
@@ -19,7 +20,7 @@ window.PHOTOS_DATA = [
   {"file": "KakaoTalk_261216_183305.jpeg", "title": "야사카 탑", "place": "일본 교토부 교토시 히가시야마구", "caption": "", "size": "", "music": "", "song": "", "src": "images/full/p_1739014300.jpg", "thumb": "images/thumb/p_1739014300.jpg"},
   {"file": "KakaoTalk_261216_185403.jpeg", "title": "시부야의 밤", "place": "일본 도쿄도 시부야구", "caption": "", "size": "", "music": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e7/25/24/e725241c-d550-41ac-7084-158251af1ef9/mzaf_16829148249268362584.plus.aac.p.m4a", "song": "OH NO, OH YES! — 나카모리 아키나", "src": "images/full/p_cc42120a8b.jpg", "thumb": "images/thumb/p_cc42120a8b.jpg"},
   {"file": "KakaoTalk_261216_191012.jpeg", "title": "도쿄타워", "place": "일본 도쿄도 미나토구", "caption": "", "size": "", "music": "", "song": "", "src": "images/full/p_b9ad51beb8.jpg", "thumb": "images/thumb/p_b9ad51beb8.jpg"},
-  {"file": "KakaoTalk_261216_191018.jpeg", "title": "도쿄 미드타운 야에스", "place": "일본 도쿄도 주오구 · 도쿄역 앞", "caption": "", "size": "", "music": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c5/7d/8d/c57d8dc8-76f6-9bd0-bcc9-874500c7f022/mzaf_9292677333325369957.plus.aac.p.m4a", "song": "Automatic — 우타다 히카루", "src": "images/full/p_422ac6ab45.jpg", "thumb": "images/thumb/p_422ac6ab45.jpg"},
+  {"file": "KakaoTalk_261216_191018.jpeg", "title": "도쿄 미드타운 야에스", "place": "일본 도쿄도 주오구 · 도쿄역 앞", "caption": "", "size": "", "music": "music/automatic.mp3 | https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c5/7d/8d/c57d8dc8-76f6-9bd0-bcc9-874500c7f022/mzaf_9292677333325369957.plus.aac.p.m4a", "song": "Automatic — 우타다 히카루", "src": "images/full/p_422ac6ab45.jpg", "thumb": "images/thumb/p_422ac6ab45.jpg"},
   {"file": "KakaoTalk_261216_193115.jpeg", "title": "아파트 숲", "place": "대구광역시 달서구", "caption": "", "size": "", "music": "", "song": "", "src": "images/full/p_b58356f6d4.jpg", "thumb": "images/thumb/p_b58356f6d4.jpg"},
   {"file": "KakaoTalk_261216_194406.jpeg", "title": "벚꽃", "place": "대구광역시 중구 · 청라언덕", "caption": "", "size": "", "music": "", "song": "", "src": "images/full/p_fb0b1579be.jpg", "thumb": "images/thumb/p_fb0b1579be.jpg"},
   {"file": "KakaoTalk_261216_194934.jpeg", "title": "언덕 위 마을", "place": "부산광역시 동구 · 부산역 인근", "caption": "", "size": "", "music": "", "song": "", "src": "images/full/p_95dfec960e.jpg", "thumb": "images/thumb/p_95dfec960e.jpg"},

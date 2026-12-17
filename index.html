@@ -874,9 +874,17 @@ function playMusic(p) {
   musicBtn.classList.toggle("muted", musicMuted);
   if (!p.music || musicMuted) return;
   clearInterval(fadeTimer);
-  bgm.src = p.music;
-  bgm.volume = 0;
-  bgm.play().then(() => fadeMusic(CONFIG.musicVolume)).catch(() => {});
+  // "music/파일.mp3 | https://미리듣기" 처럼 | 로 여러 개를 적으면 앞에서부터 시도
+  //   → 전시 노트북엔 노래 파일이 있으면 그걸, 없으면(웹사이트 등) 미리듣기를 틈
+  const srcs = String(p.music).split("|").map(x => x.trim()).filter(Boolean);
+  let i = 0;
+  const tryNext = () => {
+    if (i >= srcs.length || musicPhoto !== p || musicMuted) return;
+    bgm.src = srcs[i++];
+    bgm.volume = 0;
+    bgm.play().then(() => fadeMusic(CONFIG.musicVolume)).catch(e => { if (e.name !== "AbortError") tryNext(); });
+  };
+  tryNext();
 }
 function toggleMusic() {
   musicMuted = !musicMuted;
