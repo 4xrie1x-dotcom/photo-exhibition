@@ -10,7 +10,7 @@ window.PHOTOS_DATA = [
   {"file": "IMG_9204.JPG", "title": "半跏思惟像 (반가사유상)", "place": "서울특별시 용산구 · 국립중앙박물관", "caption": "", "size": "big", "src": "images/full/p_40a2c5091d.jpg", "thumb": "images/thumb/p_40a2c5091d.jpg"},
   {"file": "IMG_9273.jpg", "title": "부산의 밤", "place": "부산광역시 남구 · 황령산", "caption": "", "size": "", "src": "images/full/p_da98a47c4c.jpg", "thumb": "images/thumb/p_da98a47c4c.jpg"},
   {"file": "IMG_9870.JPG", "title": "롯데월드타워", "place": "서울특별시 송파구 · 잠실", "caption": "", "size": "", "src": "images/full/p_2c482d2fef.jpg", "thumb": "images/thumb/p_2c482d2fef.jpg"},
-  {"file": "IMG_9871.JPG", "title": "天王門 (천왕문)", "place": "경기도 용인시 기흥구 · 한국민속촌", "caption": "", "size": "", "src": "images/full/p_706b2dc5ce.jpg", "thumb": "images/thumb/p_706b2dc5ce.jpg"},
+  {"file": "IMG_9871.JPG", "title": "天王門 (천왕문)", "place": "경기도 용인시 기흥구", "caption": "", "size": "", "src": "images/full/p_706b2dc5ce.jpg", "thumb": "images/thumb/p_706b2dc5ce.jpg"},
   {"file": "IMG_9949 (1).DNG", "title": "경희대학교 본관", "place": "서울특별시 동대문구", "caption": "", "size": "", "src": "images/full/p_27068657c9.jpg", "thumb": "images/thumb/p_27068657c9.jpg"},
   {"file": "KakaoTalk_20260726_201449922_upscayl_4x_high-fidelity-4x.png", "title": "광안대교", "place": "부산광역시 수영구 · 광안리", "caption": "", "size": "small", "src": "images/full/p_c163f131e3.jpg", "thumb": "images/thumb/p_c163f131e3.jpg"},
   {"file": "KakaoTalk_261216_183305.jpeg", "title": "야사카 탑", "place": "일본 교토부 교토시 히가시야마구", "caption": "", "size": "", "src": "images/full/p_1739014300.jpg", "thumb": "images/thumb/p_1739014300.jpg"},
