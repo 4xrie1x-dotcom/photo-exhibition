@@ -10,6 +10,7 @@ window.PHOTOS_DATA = [
   {"file": "IMG_9204.JPG", "title": "半跏思惟像 (반가사유상)", "place": "서울특별시 용산구 · 국립중앙박물관", "caption": "", "size": "big", "src": "images/full/p_40a2c5091d.jpg", "thumb": "images/thumb/p_40a2c5091d.jpg"},
   {"file": "IMG_9273.jpg", "title": "부산의 밤", "place": "부산광역시 남구 · 황령산", "caption": "", "size": "", "src": "images/full/p_da98a47c4c.jpg", "thumb": "images/thumb/p_da98a47c4c.jpg"},
   {"file": "IMG_9870.JPG", "title": "롯데월드타워", "place": "서울특별시 송파구 · 잠실", "caption": "", "size": "", "src": "images/full/p_2c482d2fef.jpg", "thumb": "images/thumb/p_2c482d2fef.jpg"},
+  {"file": "IMG_9871.JPG", "title": "天王門 (천왕문)", "place": "", "caption": "", "size": "", "src": "images/full/p_706b2dc5ce.jpg", "thumb": "images/thumb/p_706b2dc5ce.jpg"},
   {"file": "IMG_9949 (1).DNG", "title": "경희대학교 본관", "place": "서울특별시 동대문구", "caption": "", "size": "", "src": "images/full/p_27068657c9.jpg", "thumb": "images/thumb/p_27068657c9.jpg"},
   {"file": "KakaoTalk_20260726_201449922_upscayl_4x_high-fidelity-4x.png", "title": "광안대교", "place": "부산광역시 수영구 · 광안리", "caption": "", "size": "small", "src": "images/full/p_c163f131e3.jpg", "thumb": "images/thumb/p_c163f131e3.jpg"},
   {"file": "KakaoTalk_261216_183305.jpeg", "title": "야사카 탑", "place": "일본 교토부 교토시 히가시야마구", "caption": "", "size": "", "src": "images/full/p_1739014300.jpg", "thumb": "images/thumb/p_1739014300.jpg"},
@@ -19,5 +20,6 @@ window.PHOTOS_DATA = [
   {"file": "KakaoTalk_261216_193115.jpeg", "title": "아파트 숲", "place": "대구광역시 달서구", "caption": "", "size": "", "src": "images/full/p_b58356f6d4.jpg", "thumb": "images/thumb/p_b58356f6d4.jpg"},
   {"file": "KakaoTalk_261216_194406.jpeg", "title": "벚꽃", "place": "대구광역시 중구 · 청라언덕", "caption": "", "size": "", "src": "images/full/p_fb0b1579be.jpg", "thumb": "images/thumb/p_fb0b1579be.jpg"},
   {"file": "KakaoTalk_261216_194934.jpeg", "title": "언덕 위 마을", "place": "부산광역시 동구 · 부산역 인근", "caption": "", "size": "", "src": "images/full/p_95dfec960e.jpg", "thumb": "images/thumb/p_95dfec960e.jpg"},
-  {"file": "KakaoTalk_261216_195305.jpg", "title": "더 클라우드", "place": "일본 도쿄도 미나토구 · 아자부다이 힐스", "caption": "", "size": "", "src": "images/full/p_d8aebbfc21.jpg", "thumb": "images/thumb/p_d8aebbfc21.jpg"}
+  {"file": "KakaoTalk_261216_195305.jpg", "title": "더 클라우드", "place": "일본 도쿄도 미나토구 · 아자부다이 힐스", "caption": "", "size": "", "src": "images/full/p_d8aebbfc21.jpg", "thumb": "images/thumb/p_d8aebbfc21.jpg"},
+  {"file": "strix_1785164316672.jpg", "title": "루이 비통", "place": "", "caption": "", "size": "", "src": "images/full/p_88c5a5493a.jpg", "thumb": "images/thumb/p_88c5a5493a.jpg"}
 ];
