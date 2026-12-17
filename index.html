@@ -279,7 +279,7 @@ const CONFIG = {
   dirChangeMin: 7,          // 방향이 바뀌는 간격: 최소(초)
   dirChangeMax: 13,         //                   최대(초) — 이 사이에서 무작위
   dirTurnSeconds: 7,        // 새 방향으로 곡선을 그리며 돌아서는 시간(초) — 클수록 완만
-  bandCount: 4,             // 옆으로 이어 붙이는 서로 다른 띠 개수 (많을수록 같은 배치가 늦게 돌아옴)
+  bandCount: 6,             // 옆으로 이어 붙이는 서로 다른 띠 개수 (많을수록 같은 배치가 늦게 돌아옴)
   sidewaysBias: 0.65,       // 방향이 바뀔 때 좌우 쪽을 고를 확률 (0 = 완전 무작위, 1 = 거의 항상 좌우 위주)
   dirMaxTurn: 100,          // 한 번에 꺾이는 최대 각도(도) — 작을수록 잔잔
   resumeDelay: 1.5,         // 조작 후 자동 흐름이 다시 붙기까지(초)
@@ -580,22 +580,38 @@ function build() {
   const fit = shuffle(cands.filter(c => c !== first && Math.abs(c.P / first.P - 1) < 0.03));
   const K = Math.max(2, CONFIG.bandCount || 4);
   const out = [{ ...first, x: 0 }];
+  // 같은 높이 줄(화면 높이쯤)에 이미 놓인 띠들과 같은 사진이 몇 번 겹치는지
+  //   → 적을수록 옆으로 한 바퀴 돌 때 여러 사진이 골고루 나옴
+  const viewH = baseW() * 1920 / 1080, win = viewH * 0.75;
+  const centers = PHOTOS.map(() => []);
+  const addCenters = band => band.rects.forEach(r => centers[r.idx].push(mod(band.shift + r.y + r.h / 2, band.P)));
+  addCenters(out[0]);
+  const slice = band => {
+    let s = 0;
+    for (const r of band.rects) {
+      const c = mod(band.shift + r.y + r.h / 2, band.P);
+      for (const c2 of centers[r.idx]) { const d = Math.abs(c - c2); if (Math.min(d, band.P - d) < win) s++; }
+    }
+    return s;
+  };
   for (let b = 1; b < K; b++) {
     const prev = out[b - 1];
     const tries = fit.length ? fit.slice(0, 60).map(c => ({ ...fitTo(c), src: c }))
                              : [{ rects: first.rects, P: first.P, shift: 0 }];   // 후보가 모자라면 첫 띠를 어긋나게
     let pickBand = null, pickScore = Infinity;
     for (const c of tries) {
-      for (let k = 0; k < 24 && pickScore > 0; k++) {
+      for (let k = 0; k < 24; k++) {
         const cand = { ...c, shift: Math.random() * c.P };
-        let s = touching(prev, 0, cand, W2 + gap, false);
-        if (b === K - 1) s += touching(cand, 0, out[0], W2 + gap, false);   // 마지막 띠 ↔ 다시 첫 띠
+        let s = slice(cand);
+        if (s >= pickScore) continue;
+        s += touching(prev, 0, cand, W2 + gap, false) * 100;   // 옆에 같은/비슷한 사진이 붙는 건 훨씬 크게 감점
+        if (b === K - 1) s += touching(cand, 0, out[0], W2 + gap, false) * 100;   // 마지막 띠 ↔ 다시 첫 띠
         if (s < pickScore) { pickBand = cand; pickScore = s; }
       }
-      if (pickScore === 0) break;
     }
     if (pickBand.src) fit.splice(fit.indexOf(pickBand.src), 1);   // 쓴 띠는 후보에서 뺌
     out.push({ ...pickBand, x: b * (W2 + gap) });
+    addCenters(pickBand);
   }
   bands = out;
   TW = K * (W2 + gap);  layout(true);
@@ -667,6 +683,7 @@ let dirAngle = -Math.PI / 2 + (Math.random() - 0.5) * 0.6;  // 현재 각도 (�
 let turnFrom = dirAngle, turnTo = dirAngle, turnStart = 0;
 let nextDirChange = 0;
 const easeInOut = t => 0.5 - 0.5 * Math.cos(Math.PI * t);   // 시작·끝 모두 부드럽게
+let vDir = Math.random() < 0.5 ? 1 : -1, vDirFlipAt = 0;
 function pickDirection(now) {
   const minTurn = 35 * Math.PI / 180;
   const maxTurn = Math.max(CONFIG.dirMaxTurn, 36) * Math.PI / 180;
@@ -677,10 +694,15 @@ function pickDirection(now) {
     const turn = minTurn + Math.random() * (maxTurn - minTurn);
     cands.push(dirAngle + (Math.random() < 0.5 ? turn : -turn));
   }
+  // 옆으로 흐를 때도 위/아래 한쪽(vDir)으로 조금씩은 꼭 움직이게 → 같은 높이 줄 사진만 계속 보이지 않음
+  //   (위로 갔다 아래로 갔다 상쇄되면 한동안 같은 사진들만 돌게 됨). vDir 는 몇 분마다 바뀜.
+  if (now > vDirFlipAt) { vDir = -vDir; vDirFlipAt = now + (180 + Math.random() * 180) * 1000; }
+  const drifting = cands.filter(a => Math.sin(a) * vDir > Math.sin(15 * Math.PI / 180));
+  const pool_ = drifting.length ? drifting : cands;
   turnFrom = dirAngle;
   turnTo = Math.random() < CONFIG.sidewaysBias
-    ? cands.reduce((a, b) => Math.abs(Math.cos(b)) > Math.abs(Math.cos(a)) ? b : a)
-    : cands[0];
+    ? pool_.reduce((a, b) => Math.abs(Math.cos(b)) > Math.abs(Math.cos(a)) ? b : a)
+    : pool_[0];
   turnStart = now;
   const span = CONFIG.dirChangeMax - CONFIG.dirChangeMin;
   const wait = Math.max(CONFIG.dirChangeMin + Math.random() * span, CONFIG.dirTurnSeconds + 1);
