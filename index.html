@@ -279,6 +279,7 @@ const CONFIG = {
   dirChangeMin: 7,          // 방향이 바뀌는 간격: 최소(초)
   dirChangeMax: 13,         //                   최대(초) — 이 사이에서 무작위
   dirTurnSeconds: 7,        // 새 방향으로 곡선을 그리며 돌아서는 시간(초) — 클수록 완만
+  landscapeColumns: 3.4,    // 가로 화면에서 화면 폭에 보이는 사진 열 수 (작을수록 사진이 큼)
   bandCount: 6,             // 옆으로 이어 붙이는 서로 다른 띠 개수 (많을수록 같은 배치가 늦게 돌아옴)
   sidewaysBias: 0.65,       // 방향이 바뀔 때 좌우 쪽을 고를 확률 (0 = 완전 무작위, 1 = 거의 항상 좌우 위주)
   dirMaxTurn: 100,          // 한 번에 꺾이는 최대 각도(도) — 작을수록 잔잔
@@ -539,7 +540,12 @@ function touching(A, ax, B, bx, sameBand) {
 /* 크기 기준 폭: 스탠바이미(1080×1920, 9:16) 비율로 본 화면 폭.
    세로가 덜 긴 화면(노트북을 세워 둔 화면, 브라우저 주소창이 보이는 창 등)에서도
    위아래로 보이는 사진 수가 스탠바이미와 같도록, 높이에 맞춘 폭이 더 작으면 그걸 씀. */
-function baseW() { return Math.min(innerWidth, innerHeight * 1080 / 1920); }
+function baseW() {
+  // 가로 화면(노트북·PC로 사이트를 볼 때): 화면 폭에 사진 열이 landscapeColumns 개쯤 보이도록 크게
+  //   (작게 보이면 한 화면에 칸이 너무 많아서 같은 사진이 여러 번 보임)
+  if (innerWidth > innerHeight) return innerWidth * CONFIG.visibleColumns / CONFIG.landscapeColumns;
+  return Math.min(innerWidth, innerHeight * 1080 / 1920);
+}
 
 function build() {
   stage.innerHTML = "";
