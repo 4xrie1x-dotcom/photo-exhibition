@@ -147,6 +147,8 @@
   #caption .cat { font-size: calc(11px * var(--s)); letter-spacing: .28em; opacity: .5; }
   #caption .title { font-family: "BonGothic", "BookkGothic", "Malgun Gothic", sans-serif; font-size: calc(32px * var(--s)); font-weight: 700; margin-top: .4em; }
   #caption .place { display: block; font-size: .6em; opacity: .65; margin-top: .45em; font-weight: 300; }  /* 장소는 제목 아래 줄에 */
+  #caption .song { font-size: calc(14px * var(--s)); font-weight: 300; opacity: .6; margin-top: .9em; letter-spacing: .02em; }
+  #caption .song:empty { display: none; }
   #caption .desc { font-size: calc(18px * var(--s)); line-height: 1.7; opacity: .72; margin-top: .6em; max-width: 36em; }
 
   #close {
@@ -181,6 +183,7 @@
     <div class="cat"></div>
     <div class="title"><span class="tt"></span><span class="place"></span></div>
     <div class="desc"></div>
+    <div class="song"></div>
   </div>
   <button id="close" aria-label="닫기"></button>
   <button id="likeBtn" aria-label="좋아요"><svg viewBox="0 0 24 24"><path class="heart" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.2 0 3.7 1.3 5.2 3.1 1.5-1.8 3-3.1 5.2-3.1 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg><span class="lbl"></span></button>
@@ -270,6 +273,8 @@ const CONFIG = {
 
   zoomDuration: 1100,       // 확대/축소 전환 시간(ms) — 클수록 차분
   zoomEase: "cubic-bezier(.76, 0, .24, 1)",
+  musicVolume: 0.6,         // 사진 확대 시 노래 소리 크기 (0~1)
+  musicFadeSeconds: 1.5,    // 노래가 서서히 커지고/작아지는 시간
   likeCooldownSeconds: 15,  
   likesUrl: "https://script.google.com/macros/s/AKfycbzHOvyiCUZPUb4M8YJ2xTR1k4dMp3Ckm_6nn2GGBltbj2kVl-mNNoFgRXSQFXmQFf--2g/exec",             // 구글 시트(Apps Script) 웹 앱 주소. 비워 두면 이 컴퓨터에만 저장  // 좋아요를 한 번 누르면 이 시간(초) 동안은 다른 사진에도 못 누름 (모니터가 하나라서)
   autoCloseSeconds: 60,     // 확대 상태에서 이 시간 동안 조작 없으면 자동 복귀 (0 = 끔)
@@ -785,6 +790,33 @@ function fitRect(idx) {
 const px_ = r => ({ left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
 function applyRect(r) { Object.assign(frame.style, px_(r)); }
 
+/* ---------- 노래 ----------
+   photos.js 의 "music" 에 적은 노래를, 그 사진을 확대하면 서서히 틀고 닫으면 서서히 끔.
+   "music/파일.mp3#t=45" 처럼 #t=초 를 붙이면 그 지점부터 재생. 파일이 없으면 조용히 넘어감. */
+const bgm = new Audio();
+bgm.loop = false;   // 미리듣기(30초)는 한 번만
+let fadeTimer = null;
+function fadeMusic(to, done) {
+  clearInterval(fadeTimer);
+  const from = bgm.volume, t0 = performance.now(), ms = CONFIG.musicFadeSeconds * 1000;
+  fadeTimer = setInterval(() => {
+    const k = Math.min(1, (performance.now() - t0) / ms);
+    bgm.volume = from + (to - from) * k;
+    if (k >= 1) { clearInterval(fadeTimer); if (done) done(); }
+  }, 40);
+}
+function playMusic(p) {
+  if (!p.music) return;
+  clearInterval(fadeTimer);
+  bgm.src = p.music;
+  bgm.volume = 0;
+  bgm.play().then(() => fadeMusic(CONFIG.musicVolume)).catch(() => {});
+}
+function stopMusic() {
+  if (bgm.paused) return;
+  fadeMusic(0, () => bgm.pause());
+}
+
 function open(el) {
   if (state !== "grid" || !resolved[el.idx]) return;
   state = "opening";
@@ -807,6 +839,7 @@ function open(el) {
   caption.querySelector(".tt").textContent = p.title || p.place || "";
   caption.querySelector(".place").textContent = p.title ? (p.place || "") : "";
   caption.querySelector(".desc").textContent = p.caption || "";
+  caption.querySelector(".song").textContent = p.music && p.song ? "♪ " + p.song : "";
   caption.style.left = target.left + "px";
   caption.style.top = (target.top + target.height + 26) + "px";
   caption.style.width = Math.max(target.width, 210 * baseW() / 1080) + "px";
@@ -816,6 +849,7 @@ function open(el) {
   caption.classList.add("show");
   closeBtn.classList.add("show");
   showLike(idx);
+  playMusic(p);
 
   const anim = frame.animate(
     [{ ...px_(from), borderRadius: el.it.rad + "px" }, { ...px_(target), borderRadius: 9 * baseW() / 1080 + "px" }],
@@ -832,6 +866,7 @@ function close() {
   caption.classList.remove("show");
   closeBtn.classList.remove("show");
   likeBtn.classList.remove("show");
+  stopMusic();
   document.body.classList.remove("zoomed");
   zoom.classList.remove("open");
 
