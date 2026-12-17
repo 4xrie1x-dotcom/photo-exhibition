@@ -24,6 +24,6 @@ window.PHOTOS_DATA = [
   {"file": "KakaoTalk_261216_194406.jpeg", "title": "벚꽃", "place": "대구광역시 중구 · 청라언덕", "caption": "", "size": "", "music": "", "song": "", "src": "images/full/p_fb0b1579be.jpg", "thumb": "images/thumb/p_fb0b1579be.jpg"},
   {"file": "KakaoTalk_261216_194934.jpeg", "title": "언덕 위 마을", "place": "부산광역시 동구 · 부산역 인근", "caption": "", "size": "", "music": "", "song": "", "src": "images/full/p_95dfec960e.jpg", "thumb": "images/thumb/p_95dfec960e.jpg"},
   {"file": "KakaoTalk_261216_195305.jpg", "title": "더 클라우드", "place": "일본 도쿄도 미나토구 · 아자부다이 힐스", "caption": "", "size": "", "music": "", "song": "", "src": "images/full/p_d8aebbfc21.jpg", "thumb": "images/thumb/p_d8aebbfc21.jpg"},
-  {"file": "KakaoTalk_261217_131142.jpeg", "title": "달", "place": "", "caption": "", "size": "", "music": "", "song": "", "src": "images/full/p_bd1251867a.jpg", "thumb": "images/thumb/p_bd1251867a.jpg"},
+  {"file": "KakaoTalk_261217_131142.jpeg", "title": "달", "place": "대구광역시 달성군", "caption": "", "size": "", "music": "", "song": "", "src": "images/full/p_bd1251867a.jpg", "thumb": "images/thumb/p_bd1251867a.jpg"},
   {"file": "strix_1785164316672.jpg", "title": "루이 비통 메종 오사카 미도스지", "place": "일본 오사카부 오사카시 주오구 · 신사이바시", "caption": "", "size": "", "music": "", "song": "", "src": "images/full/p_88c5a5493a.jpg", "thumb": "images/thumb/p_88c5a5493a.jpg"}
 ];
